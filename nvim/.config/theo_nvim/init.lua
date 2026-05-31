@@ -22,18 +22,23 @@ if vim.g.neovide then
   require("neovide")
 end
 
+-- Opt in for the experimental UI feature (see |ui2|)
+require("vim._core.ui2").enable({})
+
 -- Core modules
 require("theovim.opt")
 require("theovim.keymaps")
 require("theovim.commands")
 require("theovim.autocmds")
 require("theovim.lsp")
---require("theovim.completion")
+require("theovim.completion")
 
-require("theovim.lazy")
 
--- Custom UI modules
-require("ui.tabline").setup()
-require("ui.statusline").setup()
-require("ui.winbar").setup()
-require("ui.pomodoro").setup()
+-- Custom UI modules: load them after vim.pack finishes loading plugins
+vim.schedule(function()
+  require("ui.tabline").setup()
+  require("ui.statusline").setup()
+  require("ui.winbar").setup()
+  require("ui.pomodoro").setup()
+end)
+
