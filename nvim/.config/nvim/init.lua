@@ -400,7 +400,7 @@ do
       cleaning_interval = 100,
     },
     debounce_delay = 10000,
-    trigger_events = { 'InsertLeave', 'TextChanged' },
+    trigger_events = { 'InsertLeave' },
     write_all_buffers = false,
   }
   vim.keymap.set({ 'n', 'i' }, '<C-s>', '<Esc>:w<CR>', { desc = 'Save buffer' })
