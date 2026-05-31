@@ -95,6 +95,7 @@ do
   vim.g.maplocalleader = ' '
 
   vim.g.have_nerd_font = true
+  if vim.g.neovide then require('custom.neovide') end
 
   vim.o.termguicolors = true
 
@@ -115,12 +116,16 @@ do
   vim.o.splitright = true
   vim.o.splitbelow = true
   vim.o.list = true
-  vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+  vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣', leadmultispace = '┊ ' }
   vim.o.inccommand = 'split'
   vim.o.cursorline = true
   vim.o.scrolloff = 10
   vim.o.confirm = true
   vim.o.wrap = true
+  vim.o.showtabline = 2
+  vim.o.laststatus = 3
+  vim.o.winborder = "rounded"
+  vim.o.winblend = 0
 
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
@@ -130,7 +135,7 @@ do
     float = { border = 'rounded', source = 'if_many' },
     underline = { severity = { min = vim.diagnostic.severity.WARN } },
     virtual_text = true,
-    virtual_lines = false,
+    virtual_lines = { current_line = true },
     jump = {
       on_jump = function(_, bufnr)
         vim.diagnostic.open_float {
@@ -156,10 +161,20 @@ do
   vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
   vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
-  vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
-  vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
-  vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
-  vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
+  local function smarter_win_nav(key)
+    local fn = vim.fn
+    local curr_win = fn.winnr()
+    vim.cmd("wincmd " .. key)
+    if curr_win == fn.winnr() then
+      if key == "h" or key == "l" then vim.cmd("wincmd v") else vim.cmd("wincmd s") end
+      vim.cmd("wincmd " .. key)
+    end
+  end
+
+  vim.keymap.set('n', '<C-h>', function() smarter_win_nav("h") end, { desc = 'Move left or create split' })
+  vim.keymap.set('n', '<C-j>', function() smarter_win_nav("j") end, { desc = 'Move down or create split' })
+  vim.keymap.set('n', '<C-k>', function() smarter_win_nav("k") end, { desc = 'Move up or create split' })
+  vim.keymap.set('n', '<C-l>', function() smarter_win_nav("l") end, { desc = 'Move right or create split' })
 
   vim.api.nvim_create_autocmd('TextYankPost', {
     desc = 'Highlight when yanking (copying) text',
@@ -191,7 +206,32 @@ do
     end,
   })
 
-  vim.keymap.set('n', '<leader>ft', '<cmd>FloatermToggle<CR>', { desc = 'Toggle floating terminal' })
+  vim.keymap.set({ 'n', 't' }, '<leader>tt', require('custom.terminal').toggle, { desc = '[T]oggle floating [T]erminal' })
+  vim.keymap.set('n', '<leader>tb', require('custom.terminal').bottom, { desc = 'Launch terminal at the [B]ottom' })
+  vim.keymap.set('n', '<leader>tr', require('custom.terminal').right, { desc = 'Launch terminal to the [R]ight' })
+  vim.keymap.set('n', '<leader>d-', function()
+    local dirs = {}
+    for dir in vim.fs.parents(vim.uv.cwd() or vim.api.nvim_buf_get_name(0)) do
+      dirs[#dirs + 1] = dir
+    end
+    require('telescope.builtin').find_files { cwd = dirs[1] }
+  end, { desc = 'Search in parent [-] directory' })
+  vim.keymap.set('n', '<leader>dc', function()
+    vim.ui.input({ prompt = 'Change CWD: ', completion = 'dir' }, function(input)
+      if input then vim.cmd('cd ' .. input) end
+    end)
+  end, { desc = '[C]hange CWD' })
+
+  vim.keymap.set('i', 'jk', '<ESC>', { desc = 'Better ESC' })
+  vim.keymap.set('i', '<C-a>', '<C-o>^', { desc = 'Go to line start' })
+  vim.keymap.set('i', '<C-b>', '<LEFT>', { desc = 'Move left one char' })
+  vim.keymap.set('i', '<C-f>', '<RIGHT>', { desc = 'Move right one char' })
+  vim.keymap.set('n', '<C-n><C-n>', function()
+    local word = vim.fn.expand('<cfile>')
+    if word == '' then return end
+    local dir = vim.fn.expand('%:h')
+    vim.cmd('e ' .. dir .. '/' .. word .. '.md')
+  end, { desc = 'Open word under cursor as markdown file' })
   vim.keymap.set('n', '<leader>Q', ':bd<CR>', { desc = 'Close current buffer' })
   vim.keymap.set('v', '<Tab>', '>gv', { desc = 'Indent selected lines' })
   vim.keymap.set('v', '<S-Tab>', '<gv', { desc = 'Unindent selected lines' })
@@ -277,6 +317,7 @@ do
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
+      { '<leader>d', group = '[D]irectory' },
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
   }
@@ -298,22 +339,11 @@ do
     },
     n_lines = 500,
   }
-  local statusline = require 'mini.statusline'
-  statusline.setup { use_icons = vim.g.have_nerd_font }
-  ---@diagnostic disable-next-line: duplicate-set-field
-  statusline.section_location = function() return '%2l:%-2v' end
 
   vim.pack.add { gh 'kylechui/nvim-surround' }
   require('nvim-surround').setup {}
 
-  vim.pack.add { gh 'voldikss/vim-floaterm' }
-  vim.g.floaterm_width = 0.8
-  vim.g.floaterm_height = 0.8
-  vim.g.floaterm_title = 'Terminal ($1/$2)'
-  vim.g.floaterm_autoclose = 1
-  vim.g.floaterm_position = 'center'
-  vim.g.floaterm_borderchars = '─│─│╭╮╯╰'
-  vim.g.floaterm_winblend = 0
+
 
   vim.pack.add { gh 'folke/noice.nvim', gh 'rcarriga/nvim-notify' }
   require('noice').setup {
@@ -389,7 +419,6 @@ do
     enabled = false,
     message_template = ' <author> • <date> • <summary> • <<sha>>',
   }
-  vim.keymap.set('n', '<leader>gb', '<cmd>GitBlameToggle<CR>', { desc = 'Toggle Git [B]lame' })
 
   vim.pack.add { gh 'Pocco81/auto-save.nvim' }
   require('auto-save').setup {
@@ -414,7 +443,19 @@ do
 
   vim.pack.add { gh 'MeanderingProgrammer/render-markdown.nvim' }
   require('render-markdown').setup {}
-  vim.keymap.set('n', '<leader>tm', '<cmd>RenderMarkdown toggle<CR>', { desc = 'Toggle markdown rendering' })
+  vim.keymap.set('n', '<leader>md', '<cmd>RenderMarkdown toggle<CR>', { desc = '[M]ar[D]own toggle rendering' })
+end
+
+-- ============================================================
+-- SECTION 3.5: CUSTOM UI MODULES
+-- Winbar, tabline, statusline, pomodoro timer
+-- ============================================================
+do
+  require('custom.winbar').setup()
+  require('custom.tabline').setup()
+  require('custom.statusline').setup()
+  require('custom.pomodoro').setup()
+  require('custom.commands')
 end
 
 -- ============================================================
@@ -462,6 +503,7 @@ do
   vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
   vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = '[S]earch [C]ommands' })
   vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
+  vim.keymap.set('n', '<leader>.', builtin.oldfiles, { desc = '[.] Search Recent Files' })
 
   vim.keymap.set('n', '<leader>sf', function()
     builtin.find_files {
@@ -573,7 +615,6 @@ do
       map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
       map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
       map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
-      map('K', vim.lsp.buf.hover, 'Hover Documentation')
 
       local client = vim.lsp.get_client_by_id(event.data.client_id)
       if client and client:supports_method('textDocument/documentHighlight', event.buf) then
@@ -605,44 +646,6 @@ do
     end,
   })
 
-  local servers = {
-    clangd = {},
-    gopls = {},
-    pyright = {},
-    ts_ls = {},
-    biome = {},
-    lua_ls = {
-      on_init = function(client)
-        client.server_capabilities.documentFormattingProvider = false
-        if client.workspace_folders then
-          local path = client.workspace_folders[1].name
-          if path ~= vim.fn.stdpath 'config' and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc')) then return end
-        end
-        client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
-          runtime = {
-            version = 'LuaJIT',
-            path = { 'lua/?.lua', 'lua/?/init.lua' },
-          },
-          workspace = {
-            checkThirdParty = false,
-            library = vim.tbl_extend('force', vim.api.nvim_get_runtime_file('', true), {
-              '${3rd}/luv/library',
-              '${3rd}/busted/library',
-            }),
-          },
-        })
-      end,
-      settings = {
-        Lua = {
-          completion = {
-            callSnippet = 'Replace',
-          },
-          format = { enable = false },
-        },
-      },
-    },
-  }
-
   vim.pack.add {
     gh 'neovim/nvim-lspconfig',
     gh 'mason-org/mason.nvim',
@@ -652,7 +655,9 @@ do
 
   require('mason').setup {}
 
-  local ensure_installed = vim.tbl_keys(servers or {})
+  local server_names = { 'clangd', 'gopls', 'pyright', 'ts_ls', 'biome', 'lua_ls', 'bashls' }
+
+  local ensure_installed = vim.deepcopy(server_names)
   vim.list_extend(ensure_installed, {
     'clangd',
     'ts_ls',
@@ -676,10 +681,7 @@ do
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
-  for name, server in pairs(servers) do
-    vim.lsp.config(name, server)
-    vim.lsp.enable(name)
-  end
+  vim.lsp.enable(server_names)
 end
 
 -- ============================================================
@@ -811,9 +813,8 @@ do
   require 'kickstart.plugins.autopairs'
   require 'kickstart.plugins.neo-tree'
   require 'kickstart.plugins.gitsigns'
+  require 'kickstart.plugins.yanky'
 end
-
-require('custom.configs.user_settings')
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
