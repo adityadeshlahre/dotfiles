@@ -78,7 +78,7 @@ automatically-unhide-macos-hidden-apps = false
 [mode.main.binding]
     # Some keybindings from my Sway config
     alt-shift-space = 'layout floating tiling'
-    alt-enter = 'exec-and-forget open -n /Applications/Wezterm.app'
+    alt-enter = 'exec-and-forget open -n /Applications/kitty.app --args --directory ~'
     # you need a certain amount of sleep to avoid race condition due to unreliable macOS event loop
     alt-d = '''exec-and-forget
     osascript -e ' tell application "Terminal"

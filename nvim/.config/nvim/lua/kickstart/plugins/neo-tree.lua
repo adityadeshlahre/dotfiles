@@ -32,14 +32,14 @@ require('neo-tree').setup {
       hide_dotfiles = true,
       hide_gitignored = true,
       hide_by_name = {
-        'node_modules',
+        -- 'node_modules',
         '.DS_Store',
         'thumbs.db',
         '.nx',
         '.venv',
       },
       never_show = {
-        'node_modules',
+        -- 'node_modules',
         '.DS_Store',
         'thumbs.db',
         '.nx',
