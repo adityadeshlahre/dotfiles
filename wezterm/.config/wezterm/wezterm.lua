@@ -109,6 +109,7 @@ config.keys = {
   -- We can make separate keybindings for resizing panes
   -- But Wezterm offers custom "mode" in the name of "KeyTable"
   { key = "r", mods = "LEADER", action = act.ActivateKeyTable { name = "resize_pane", one_shot = false } },
+  { key = "Enter", mods = "SHIFT", action = wezterm.action.SendString("\x0a") },
 }
 
 -- I can use the tab navigator (LDR t), but I also want to quickly navigate tabs with index
@@ -126,7 +127,7 @@ config.key_tables = {
     { key = "-",      action = act.AdjustPaneSize { "Down", 1 } },
     { key = "+",      action = act.AdjustPaneSize { "Up", 1 } },
     { key = ">",      action = act.AdjustPaneSize { "Right", 1 } },
-    { key = "Escape", action = "PopKeyTable" },
+    { key = "Escape",  action = "PopKeyTable" },
     { key = "Enter",  action = "PopKeyTable" },
   },
   move_tab = {

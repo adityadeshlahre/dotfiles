@@ -161,20 +161,28 @@ do
   vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
   vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
-  local function smarter_win_nav(key)
-    local fn = vim.fn
-    local curr_win = fn.winnr()
-    vim.cmd("wincmd " .. key)
-    if curr_win == fn.winnr() then
-      if key == "h" or key == "l" then vim.cmd("wincmd v") else vim.cmd("wincmd s") end
-      vim.cmd("wincmd " .. key)
-    end
-  end
+  -- local function smarter_win_nav(key)
+  --   local fn = vim.fn
+  --   local curr_win = fn.winnr()
+  --   vim.cmd("wincmd " .. key)
+  --   if curr_win == fn.winnr() then
+  --     if key == "h" or key == "l" then vim.cmd("wincmd v") else vim.cmd("wincmd s") end
+  --     vim.cmd("wincmd " .. key)
+  --   end
+  -- end
 
-  vim.keymap.set('n', '<C-h>', function() smarter_win_nav("h") end, { desc = 'Move left or create split' })
-  vim.keymap.set('n', '<C-j>', function() smarter_win_nav("j") end, { desc = 'Move down or create split' })
-  vim.keymap.set('n', '<C-k>', function() smarter_win_nav("k") end, { desc = 'Move up or create split' })
-  vim.keymap.set('n', '<C-l>', function() smarter_win_nav("l") end, { desc = 'Move right or create split' })
+  -- vim.keymap.set('n', '<C-h>', function() smarter_win_nav("h") end, { desc = 'Move left or create split' })
+  -- vim.keymap.set('n', '<C-j>', function() smarter_win_nav("j") end, { desc = 'Move down or create split' })
+  -- vim.keymap.set('n', '<C-k>', function() smarter_win_nav("k") end, { desc = 'Move up or create split' })
+  -- vim.keymap.set('n', '<C-l>', function() smarter_win_nav("l") end, { desc = 'Move right or create split' })
+
+  vim.keymap.set('n', '<C-h>', '<C-w>h', { desc = 'Move left' })
+  vim.keymap.set('n', '<C-j>', '<C-w>j', { desc = 'Move down' })
+  vim.keymap.set('n', '<C-k>', '<C-w>k', { desc = 'Move up' })
+  vim.keymap.set('n', '<C-l>', '<C-w>l', { desc = 'Move right' })
+
+  vim.keymap.set('n', '<leader>sv', '<C-w>v', { desc = 'Split vertical' })
+  vim.keymap.set('n', '<leader>sV', '<C-w>s', { desc = 'Split horizontal' })
 
   vim.api.nvim_create_autocmd('TextYankPost', {
     desc = 'Highlight when yanking (copying) text',
@@ -655,9 +663,9 @@ do
 
   require('mason').setup {}
 
-  local server_names = { 'clangd', 'gopls', 'pyright', 'ts_ls', 'biome', 'lua_ls', 'bashls' }
+  local server_names = { 'clangd', 'gopls', 'pyright', 'ts_ls', 'biome', 'lua_ls', 'bashls', 'roslyn_ls' }
 
-  local ensure_installed = vim.deepcopy(server_names)
+  local ensure_installed = vim.tbl_filter(function(name) return name ~= 'roslyn_ls' end, vim.deepcopy(server_names))
   vim.list_extend(ensure_installed, {
     'clangd',
     'ts_ls',
@@ -739,6 +747,13 @@ do
   require('blink.cmp').setup {
     keymap = {
       preset = 'default',
+      ['<Tab>'] = {
+        function(cmp)
+          return cmp.is_visible() and cmp.select_and_accept() or nil
+        end,
+        'snippet_forward',
+        'fallback',
+      },
     },
     appearance = {
       use_nvim_cmp_as_default = true,
