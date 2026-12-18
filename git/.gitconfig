@@ -1,7 +1,8 @@
 [user]
 	email = wymaditya@gmail.com
 	name = Aditya Deshlahre
-	signingkey = 157DD6EF1282C9D9
+	; signingkey = 157DD6EF1282C9D9
+	signingkey = /Users/mumbo/.ssh/id_personal.pub
 [core]
 	excludesfile = ~/.gitignore_global
 	editor = nvim
@@ -37,3 +38,5 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
+[gpg]
+	format = ssh

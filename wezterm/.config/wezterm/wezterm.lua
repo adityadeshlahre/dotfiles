@@ -209,4 +209,7 @@ config.window_padding = {
 }
 --]]
 
+config.notification_handling = "AlwaysShow"
+config.audible_bell = "Disabled"
+
 return config

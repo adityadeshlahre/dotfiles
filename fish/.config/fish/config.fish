@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/mumbo/.docker/bin"
+# End of Docker Desktop section.
+
 # $figlet -f fuzzy fish
 #  .--. _       .-.
 # : .-':_;      : :
@@ -90,4 +94,14 @@ set -Ux EDITOR nvim
 set -Ux VISUAL nvim
 set -Ux DOT_DIR ~/dotfiles
 set -gx PATH $PATH "$HOME/.dotnet/tools"
+# lean-ctx shell hook — begin
+if test -f "/Users/mumbo/.config/lean-ctx/shell-hook.fish"
+source "/Users/mumbo/.config/lean-ctx/shell-hook.fish"
+end
+# lean-ctx shell hook — end
 
+# amp compleation start
+if status is-interactive
+    amp completions fish | source
+end
+# amp compleation end
