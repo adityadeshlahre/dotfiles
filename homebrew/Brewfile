@@ -45,7 +45,6 @@ brew "stow"
 brew "wget"
 # personal additions
 brew "oven-sh/bun/bun"
-brew "FelixKratz/formulae/borders"
 brew "koekeishiya/formulae/skhd"
 brew "fisher"
 brew "kubernetes-cli"

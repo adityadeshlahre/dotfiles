@@ -26,7 +26,6 @@ stow --no-folding vim
 stow wezterm
 stow zsh
 stow zathura # this has extra steps, read step.md
-stow borders
 stow skhd
 
 cp ~/.dotfiles/com.user.skhd.plist ~/Library/LaunchAgents/
